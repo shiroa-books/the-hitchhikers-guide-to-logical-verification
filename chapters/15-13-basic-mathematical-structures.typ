@@ -5,31 +5,31 @@ In this chapter, we introduce definitions and proofs about basic mathematical st
 
 = 13.1 Type Classes over a Single Binary Operator <type-classes-over-a-single-binary-operator>
 
-In mathematics, a group is a set G with a binary operator · $dot : ( sans(G) ) times ( sans(G) ) -> ( sans(G) )$ fulfilling the following properties, called group axioms:
+In mathematics, a group is a set G with a binary operator · $:G times G -> G$ fulfilling the following properties, called group axioms:
 
-associativity: for all $a , b , c in G ,$ we have $( a dot b ) dot c = a dot ( b dot c ) ;$
+associativity: for all $a,b,c in G,$ we have $(a dot b) dot c = a dot (b dot c)$;
 
-identity element: there exists an element $p m b ( e ) in p m b ( G )$ such that for all $( p m b a ) in ( p m b G ) ,$ we have $e dot a = a ;$
+identity element: there exists an element $e in G$ such that for all $a in G,$ we have $e dot a = a";"$
 
-inverse element: for each $( p m b a ) in ( p m b G ) ,$ there exists an inverse element denoted $a ^ ( - 1 )$ such that $a^(-1) dot a = e.$
+inverse element: for each $a in G,$ there exists an inverse element denoted $a^(-1)$ such that $a^(-1) dot a = e.$
 
 In Lean, a type class for groups could be defined as follows:
 
 ```txt
 class Group (α : Type) where
-  mul        : α → α → α
-  one        : α
-  inv        : α → α
-  mul_assoc : ∀a b c, mul (mul a b) c = mul a (mul b c)
-  one_mul    : ∀a, mul one a = a
-  mul_left_inv : ∀a, mul (inv a) a = one
+    mul          : α → α → α
+    one          : α
+    inv          : α → α
+    mul_assoc   : ∀a b c, mul (mul a b) c = mul a (mul b c)
+    one_mul     : ∀a, mul one a = a
+    mul_left_inv : ∀a, mul (inv a) a = one
 ```
 
 However, this is not the official definition. Groups are part of a larger hierarchy of algebraic structures.
 
-Group operations can be written multiplicatively (with operator ∗, identity element 1, and inverse element $a ^ ( - 1 )$ or additively (with operator +, identity element 0, and inverse element −a). This is why Lean offers two type classes for groups: the multiplicative Group and the additive AddGroup. They are essentially the same but use different names for their constants and properties.
+Group operations can be written multiplicatively \(with operator ∗, identity element 1, and inverse element $a^(-1)$ or additively \(with operator +, identity element 0, and inverse element −a\). This is why Lean offers two type classes for groups: the multiplicative Group and the additive AddGroup. They are essentially the same but use different names for their constants and properties.
 
-Any type that satisfies the group axioms can be registered as a Group or Add-Group. To illustrate this, we will define the type Int2 of integers modulo 2, also known as $ZZ / 2 ZZ$ or $ZZ _ ( 2 _ ( i ) )$ , and register it as an AddGroup. The type Int2 has two elements:
+Any type that satisfies the group axioms can be registered as a Group or Add-Group. To illustrate this, we will define the type Int2 of integers modulo 2, also known as $ZZ/2ZZ$ or $ZZ_(2)$ , and register it as an AddGroup. The type Int2 has two elements:
 
 ```txt
 inductive Int2 : Type where
@@ -40,65 +40,65 @@ Addition is defined as follows:
 
 ```txt
 def Int2.add : Int2 → Int2 → Int2
-  | Int2.zero, a       => a
-  | Int2.one, Int2.zero => Int2.one
-  | Int2.one, Int2.one => Int2.zero
+  | Int2.zero, a          => a
+  | Int2.one,  Int2.zero => Int2.one
+  | Int2.one,  Int2.one   => Int2.zero
 ```
 
 To instantiate AddGroup, we need to provide the following constants and properties:
 
 ```txt
-            add : α → α → α
-           zero : α
-            neg : α → α
-     add_assoc : ∀a b c, add (add a b) c = add a (add b c)
-      zero_add : ∀a, add zero a = a
-      add_zero : ∀a, add a zero = a
+add : α → α → α
+zero : α
+neg : α → α
+add_assoc : ∀a b c, add (add a b) c = add a (add b c)
+zero_add : ∀a, add zero a = a
+add_zero : ∀a, add a zero = a
 neg_add_cancel : ∀a, add (neg a) a = zero
-          nsmul : N → α → α
-          zsmul : Z → α → α
+nsmul : N → α → α
+zsmul : Z → α → α
 ```
 
 The constants AddGroup.add, AddGroup.zero, and AddGroup.neg correspond to the binary operator, the identity element, and the inverse. The properties AddGroup.add\_assoc, AddGroup.zero\_add, and AddGroup.neg\_add\_cancel correspond to the three group axioms. For technical reasons, we must also prove the redundant property AddGroup.add\_zero and provide the definitions AddGroup. nsmul and AddGroup.zsmul of n-fold addition.
 
 The type Int2 can be registered as a group as follows:
 
-```txt
+```autohotkey
 instance Int2.AddGroup : AddGroup Int2 :=
-  { add            := Int2.add
-    zero           := Int2.zero
-    neg            := fun a → a
-    add_assoc     :=
-      by
+{ add                      := Int2.add
+    zero                   := Int2.zero
+    neg                   := fun a ↦ a
+    add_assoc         :=
+    by
         intro a b c
         cases a <;>
-          cases b <;>
-          cases c <;>
-         rfl
-    zero_add      :=
-      by
+            cases b <;>
+            cases c <;>
+            rfl
+    zero_add          :=
+    by
         intro a
         cases a <;>
-          rfl
-    add_zero      :=
-      by
+            rfl
+add_zero          :=
+    by
         intro a
         cases a <;>
-          rfl
-    neg_add_cancel :=
+            rfl
+neg_add_cancel :=
 ```
 
-```ocaml
-  by
+```txt
+by
     intro a
     cases a <;>
-      rfl
-nsmul         :=
-  @nsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)
-zsmul         :=
-  @zsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)
-    (Neg.mk (fun a → a))
-    (@nsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)) }
+        rfl
+nsmul          :=
+@nsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)
+zsmul          :=
+@zsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)
+(Neg.mk (fun a ↦ a))
+(@nsmulRec Int2 (Zero.mk Int2.zero) (Add.mk Int2.add)) }
 ```
 
 For AddGroup.nsmul and AddGroup.zsmul, we use default definitions provided by mathlib.
@@ -106,40 +106,40 @@ For AddGroup.nsmul and AddGroup.zsmul, we use default definitions provided by ma
 Thanks to the above type class instance, we can now write 0, +, -, and more:
 
 ```txt
-#reduce Int2.one + 0 - 0 - Int2.one
+#reduce Int2.one + ⊙ - ⊙ - Int2.one
 ```
 
 The algebraic hierarchy contains further type classes with one binary operator. The main ones are listed below:
 
 #table(
   columns: 3,
-  [Type class], [Properties], [Examples], [Semigroup], [associativity of \*], [R, Q, Z, N], [Monoid], [Semigroup with unit 1], [R, Q, Z, N], [LeftCancelSemigroup], [Semigroup with c \* a = c \* b → a = b], [], [RightCancelSemigroup Group], [Semigroup with a \* c = b \* c → a = b Monoid with inverse -1], []
+  [Type class], [Properties], [Examples], [Semigroup], [associativity of \*], [$RR,QQ,ZZ,NN$], [Monoid], [Semigroup with unit 1], [$RR,QQ,ZZ,NN$], [LeftCancelSemigroup], [Semigroup with c \* a = c \* b → a = b], [], [RightCancelSemigroup], [Semigroup with a \* c = b \* c → a = b], [], [Group], [Monoid with inverse$""^(-1)$], []
 )
 
-For most of these structures, commutative versions (where a · b = b · a for all elements $a , b$ are available: CommSemigroup, CommMonoid, CommGroup. The structures also all have additive counterparts prefixed with Add:
+For most of these structures, commutative versions \(where a · b = b · a for all elements a, b\) are available: CommSemigroup, CommMonoid, CommGroup. The structures also all have additive counterparts prefixed with Add:
 
 #table(
   columns: 3,
-  [Type class], [Properties], [Examples], [AddSemigroup], [associativity of +], [R, Q, Z, N], [AddMonoid], [AddSemigroup with unit o], [R, Q, Z, N], [AddLeftCancelSemigroup], [AddSemigroup with c + a = c + b → a = b], [R, Q, Z, N], [AddRightCancelSemigroup], [AddSemigroup with a + c = b + c → a = b], [R, Q, Z, N], [AddGroup], [AddMonoid with inverse -], [R, Q, Z]
+  [Type class], [Properties], [Examples], [AddSemigroup], [associativity of +], [$RR,QQ,ZZ,NN$], [AddMonoid], [AddSemigroup with unit $circle.tiny$], [$RR,QQ,ZZ,NN$], [AddLeftCancelSemigroup], [AddSemigroup with c + a = c + b → a = b], [$RR,QQ,ZZ,NN$], [AddRightCancelSemigroup], [AddSemigroup with a + c = b + c → a = b], [$RR,QQ,ZZ,NN$], [AddGroup], [AddMonoid with inverse -], [$RR,QQ,ZZ$]
 )
 
 Although the additive type classes are merely copies of their multiplicative counterparts, they are crucial when constructing algebraic structures with more than one binary operator such as rings and fields. To avoid duplicating all theorems and definitions based on the multiplicative type classes, the copying process is automated via metaprograms.
 
 An example instance of AddMonoid is the type List α with the empty list \[\] as zero and the append operator ++ as addition:
 
-```txt
+```haskell
 instance List.AddMonoid {α : Type} : AddMonoid (List α) :=
-  { zero     := []
+{ zero          := []
 ```
 
 ```txt
-add       := fun xs ys → xs ++ ys
+add          := fun xs ys ↦ xs ++ ys
 add_assoc := List.append_assoc
-zero_add := List.nil_append
-add_zero := List.append_nil
-nsmul :=
-  @nsmulRec (List α) (Zero.mk [])
-    (Add.mk (fun xs ys → xs ++ ys))}
+zero_add   := List.nil_append
+add_zero   := List.append_nil
+nsmul       :=
+    @nsmulRec (List α) (Zero.mk [])
+        (Add.mk (fun xs ys ↦ xs ++ ys))}
 ```
 
 We could continue and register List α with \[\] and ++ as an AddLeftCancelSemigroup and an AddRightCancelSemigroup.
@@ -156,7 +156,7 @@ F forms a commutative group under an operator +, called addition, with identity 
 
 $F b a c k s l a s h \{ 0 \}$ forms a commutative group under an operator ∗, called multiplication.
 
-Multiplication distributes over addition—i.e., a ∗ (b + c) = a ∗ b + a ∗ c for all $a , b , c in F .$
+Multiplication distributes over addition—i.e., a ∗ \(b + c\) = a ∗ b + a ∗ c for all $a, b, c in F.$
 
 By running \#print Field, we can display all constants and properties required by Field. Again, the type class includes some redundant properties and definitions due to its construction.
 
@@ -164,7 +164,7 @@ We will now show that Int2 is a field by instantiating the Field type class with
 
 ```txt
 def Int2.mul : Int2 → Int2 → Int2
-  | Int2.one, a => a
+  | Int2.one,  a => a
   | Int2.zero, _ => Int2.zero
 ```
 
@@ -172,88 +172,88 @@ To declare Int2 as a field, we can reuse the instance Int2.AddGroup that we defi
 
 ```txt
 instance Int2.Field : Field Int2 :=
-  { Int2.AddGroup with
-    one           := Int2.one
-   mul            := Int2.mul
-   inv           := fun a → a
-    add_comm      :=
-     by
-       intro a b
-       cases a <;>
-         cases b <;>
-         rfl
-    exists_pair_ne :=
-     by
-       apply Exists.intro Int2.zero
-       apply Exists.intro Int2.one
-       simp
-    zero_mul     :=
-     by
-       intro a
-       rfl
-    mul_zero      :=
-     by
-       intro a
-       cases a <;>
-         rfl
-    one_mul       :=
-     by
-       intro a
-       rfl
-   mul_one        :=
-     by
-       intro a
-       cases a <;>
-         rfl
-    mul_inv_cancel :=
-     by
-       intro a h
-       cases a
-        apply False.elim
-         apply h
-         rfl
-       · rfl
-    inv_zero     := by rfl
-   mul_assoc      :=
-     by
-       intro a b c
-       cases a <;>
-       cases b <;>
-       cases c <;>
+{ Int2.AddGroup with
+  one                      := Int2.one
+  mul                   := Int2.mul
+  inv                     := fun a ↦ a
+  add_comm             :=
+    by
+      intro a b
+      cases a <;>
+        cases b <;>
+        rfl
+  exists_pair_ne :=
+    by
+      apply Exists.intro Int2.zero
+      apply Exists.intro Int2.one
+      simp
+  zero_mul          :=
+    by
+      intro a
+      rfl
+  mul_zero         :=
+    by
+      intro a
+      cases a <;>
+        rfl
+  one_mul          :=
+    by
+      intro a
+      rfl
+  mul_one          :=
+    by
+      intro a
+      cases a <;>
+        rfl
+  mul_inv_cancel   :=
+    by
+      intro a h
+      cases a
+      . apply False.elim
+        apply h
+        rfl
+      . rfl
+  inv_zero            := by rfl
+  mul_assoc         :=
+    by
+      intro a b c
+      cases a <;>
+        cases b <;>
+        cases c <;>
 ```
 
-```txt
-    rfl
-mul_comm       :=
+```verilog
+rfl
+mul_comm          :=
   by
     intro a b
     cases a <;>
       cases b <;>
       rfl
-left_distrib  :=
+left_distrib   :=
   by
     intro a b c
     cases a <;>
       cases b <;>
       rfl
-right_distrib :=
+right_distrib   :=
   by
     intro a b c
     cases a <;>
       cases b <;>
       cases c <;>
       rfl
-nnqsmul        :=
-nnqsmul_def    :=
+nnqsmul            := _
+nnqsmul_def     :=
   by
     intro a b
     rfl
-qsmul          :=
-qsmul_def :=
+qsmul                := _
+qsmul_def  :=
   by
     intro a b
     rfl
-nnratCast_def :=
+nnratCast_def   :=
   by
     intro q
     rfl }
@@ -288,7 +288,12 @@ The Field type class requires the property ∀a, a \/ 0 = 0. This is simply a co
 
 Once we have instantiated the type classes with a specific type, we can use the ring tactic to normalize terms containing operators on that type. For example:
 
-$& ( mono(t h e o r e m r i n g \_ e x a m p l e ( a b : I n t 2 ) :) ) \ & ( quad mono(( a + b )) mono(and) mono(3) = mono(a) mono(and) mono(3) + mono(3) s t a r mono(a) mono(and) mono(2) s t a r mono(b) + mono(3) s t a r mono(a) s t a r mono(b) mono(and) mono(2) + mono(b) mono(and) mono(3) ) \ & ( quad : = quad mono(b y) mono(r i n g) )$
+```txt
+theorem ring_example (a b : Int2) :
+    (a + b) ^ 3 = a ^ 3 + 3 * a ^ 2 * b + 3 * a * b ^ 2 + b ^ 3
+    :=
+by ring
+```
 
 This tactic is available for any type that is declared as a field or more generally as a commutative semiring.
 
@@ -299,22 +304,22 @@ When combining numbers from N, Z, Q, and R in the same theorems, we may want to 
 ```txt
 theorem neg_mul_neg_Nat (n : N) (z : Z) :
     (- z) * (- n) = z * n :=
-  by simp
+by simp
 ```
 
 Surprisingly, this statement does not lead to an error, although negation - n is not defined on n : N, and multiplication of z : Z and n : N is not defined.
 
 The diagnostic command \#check neg\_mul\_neg\_Nat tells us what happened:
 
-$( sans(n e g \_ m u l \_ n e g \_ N a t) ) : forall ( ( sans(n) ) : ( NN ) ) ( ( sans(z) ) : ( ZZ ) ) , mono(\_ z) s t a r mono(\_ + n) = mono(\_ z) s t a r mono(\_ + n)$
+```txt
+neg_mul_neg_Nat : ∀ (n : N) (z : Z), -z * -↑n = z * ↑n
+```
 
 Lean has a mechanism to introduce coercions, denoted by ↑ or coe, when necessary. This coercion operator can be set up to provide implicit conversions between arbitrary types. Many coercions are already in place, including these:
 
 coe : N → α casts N to another semiring α;
 
-```txt
-coe : Z → α casts Z to another ring α;
-```
+■ coe : $ZZ -> alpha$ casts $ZZ$ to another ring $alpha$;
 
 coe : Q → α casts Q to another division ring α.
 
@@ -323,24 +328,24 @@ We can provide type annotations to document our intentions or help Lean figure o
 ```txt
 theorem neg_Nat_mul_neg (n : N) (z : Z) :
     (- n : Z) * (- z) = n * z :=
-  by simp
+by simp
 ```
 
 In proofs involving coercions, the norm\_cast tactic can be convenient. It helps with goals such as ⊢ m n : N, h : ↑m = ↑n ⊢ m = n in
 
 ```txt
 theorem Eq_coe_int_imp_Eq_Nat (m n : N)
-      (h : (m : Z) = (n : Z)) :
+    (h : (m : Z) = (n : Z)) :
     m = n :=
-  by norm_cast at h
+by norm_cast at h
 ```
 
-Similarly, it helps with the goal ⊢ m n : N ⊢ ↑m + ↑n = ↑(m + n) in
+Similarly, it helps with the goal ⊢ m n : N ⊢ ↑m + ↑n = ↑\(m + n\) in
 
-```ocaml
+```txt
 theorem Nat_coe_Int_add_eq_add_Nat_coe_Int (m n : N) :
     (m : Z) + (n : Z) = ((m + n : N) : Z) :=
-  by norm_cast
+by norm_cast
 ```
 
 The norm\_cast tactic relies on theorems such as the following:
@@ -355,7 +360,7 @@ Rat.cast_add : ∀a b : Q, ↑(a + b) = ↑a + ↑b
 
 The algebraic tactic ring and the coercion tactic norm\_cast work by normalization: They rewrite expressions in the hope that they become syntactically equal, at which point equality is trivial to prove. Like rw and simp, they produce a subgoal when they make some progress but do not fully prove the goal.
 
-The optional position argument is as for the rewriting tactics (Section 3.5).
+The optional position argument is as for the rewriting tactics \(Section 3.5\).
 
 = ring <ring>
 
@@ -363,7 +368,7 @@ The optional position argument is as for the rewriting tactics (Section 3.5).
 ring [at position]
 ```
 
-The ring tactic proves equalities over commutative rings and semirings (such as N, Z, Q, and R) by normalizing expressions and syntactically comparing the result.
+The ring tactic proves equalities over commutative rings and semirings \(such as N, Z, Q, and R\) by normalizing expressions and syntactically comparing the result.
 
 = norm\_cast <norm-cast>
 
@@ -381,7 +386,7 @@ Consider the following definition, based on the binary trees we introduced in Se
 
 ```ruby
 def List.elems : Tree N → List N
-  | Tree.nil       => []
+  | Tree.nil          => []
   | Tree.node a l r => a :: List.elems l ++ List.elems r
 ```
 
@@ -389,20 +394,20 @@ This function returns a list of all the elements occurring in the tree. It trave
 
 This is where multisets come into play. For multisets, we have{3, 2, 1, 2} = {1, 2, 2, 3} , whereas the two lists \[3, 2, 1, 2\] and \[1, 2, 2, 3\] are different. Multisets are defined as the quotient type over lists up to reordering. We can redo the above definition using multisets as follows:
 
-```scala
+```txt
 def Multiset.elems : Tree N → Multiset N
-  | Tree.nil       => ∅
+  | Tree.nil          => ∅
   | Tree.node a l r =>
     {a} ∪ Multiset.elems l ∪ Multiset.elems r
 ```
 
-Using this definition, we can prove that Multiset.elems t = Multiset.elems (mirror t), whereas List.elems t = List.elems (mirror t) does not hold in general.
+Using this definition, we can prove that Multiset.elems t = Multiset.elems \(mirror t\), whereas List.elems t = List.elems \(mirror t\) does not hold in general.
 
-For some applications, we might want to go a step further and ignore not only the order but also how often each element occurs in the tree, distinguishing only between occurrence and nonoccurrence. This is where finite sets, or finsets, come into play. On finsets, we have {3, 2, 1, 2} = {1, 2, 3}. Finsets are defined as the subtype of multisets that do not contain any repeated elements. (Another possible definition would have been as the subtype of sets that are finite.) We can redo the definition above using finsets as follows:
+For some applications, we might want to go a step further and ignore not only the order but also how often each element occurs in the tree, distinguishing only between occurrence and nonoccurrence. This is where finite sets, or finsets, come into play. On finsets, we have {3, 2, 1, 2} = {1, 2, 3}. Finsets are defined as the subtype of multisets that do not contain any repeated elements. \(Another possible definition would have been as the subtype of sets that are finite.\) We can redo the definition above using finsets as follows:
 
 ```txt
 def Finset.elems : Tree N → Finset N
-  | Tree.nil       => ∅
+  | Tree.nil          => ∅
   | Tree.node a l r => {a} ∪ Finset.elems l ∪ Finset.elems r
 ```
 
@@ -430,13 +435,13 @@ inductive Nat.le : N → N → Prop where
   | step : ∀a b : N, Nat.le a b → Nat.le a (b + 1)
 ```
 
-This is an example of a linear order. A linear order (or total order) is a binary relation ≤ such that for all a, b, and c, the following properties hold:
+This is an example of a linear order. A linear order \(or total order\) is a binary relation ≤ such that for all a, b, and c, the following properties hold:
 
 reflexivity: a ≤ a;
 
-transitivity: if $a <= b$ and $b <= c ,$ then $a <= c _ ( r ) ^ ( s t a r )$
+transitivity: if $a <= b$ and $b <= c,$ then $a <= c";"$
 
-antisymmetry: if $a <= b$ and $b <= a ,$ then a = b;
+antisymmetry: if $a <= b$ and $b <= a,$ then a = b;
 
 totality: a ≤ b or b ≤ a.
 
@@ -445,8 +450,8 @@ If a relation has the first three properties, it is a partial order. An example 
 In Lean, there are type classes for the different kinds of orders: LinearOrder, PartialOrder, and Preorder. The Preorder class has one constant and two properties:
 
 ```txt
-       le : α → α → Prop
- le_refl : ∀a : α, le a a
+    le : α → α → Prop
+le_refl : ∀a : α, le a a
 le_trans : ∀a b c : α, le a b → le b c → le a c
 ```
 
@@ -464,39 +469,39 @@ le_total : ∀a b : α, le a b ∨ le b a
 
 We can declare the preorder on List α that compares lists by their lengths as follows:
 
-```ocaml
+```txt
 instance List.length.Preorder {α : Type} : Preorder (List α) :=
-  { le := fun xs ys → List.length xs ≤ List.length ys
-    lt := fun xs ys → List.length xs < List.length ys
-    le_refl :=
-      by
-        intro xs
-        apply Nat.le_refl
-    le_trans :=
-      by
-        intro xs ys zs
-        exact Nat.le_trans
-    lt_iff_le_not_ge :=
-      by
-        intro a b
-        exact Nat.lt_iff_le_not_le }
+{ le := fun xs ys ↦ List.length xs ≤ List.length ys
+  lt := fun xs ys ↦ List.length xs < List.length ys
+  le_refl :=
+    by
+      intro xs
+      apply Nat.le_refl
+  le_trans :=
+    by
+      intro xs ys zs
+      exact Nat.le_trans
+  lt_iff_le_not_ge :=
+    by
+      intro a b
+      exact Nat.lt_iff_le_not_le }
 ```
 
 Complete lattices, which we discussed in Chapter 11, are formalized as another type class, CompleteLattice, which extends PartialOrder.
 
 
-$ ( mono(P r e o r d e r) x l e f t a r r o w ( quad ) mono(P a r t i a l o r d e r) x l e f t a r r o w ( quad ) mono(L i n e a r O r d e r) ) \ ( quad b i g w e d g e ) \ ( quad mono(C o m p l e t e L a t t i c e) ) $
+$ "Preorder" l o n g l e f t a r r o w "PartialOrder" l o n g l e f t a r r o w "LinearOrder" \ u p a r r o w \ "CompleteLattice" $
 
 
-Finally, Lean provides type classes that combine orders and algebraic structures: OrderedCancelCommMonoid, OrderedCommGroup, OrderedSemiring, Linear-OrderedSemiring, LinearOrderedCommRing, LinearOrderedField. All these mathematical structures relate ≤ and \< with the constants 0, 1, +, and \* by monotonicity rules (e. $overline(( sans(. g . "," a <= b -> c <= d -> a ast c <= b ast d) ))$ and cancellation rules (e.g., c + $sans(a) <= sans(c) + sans(b) -> sans(a) <= sans(b)$
+Finally, Lean provides type classes that combine orders and algebraic structures: OrderedCancelCommMonoid, OrderedCommGroup, OrderedSemiring, Linear-OrderedSemiring, LinearOrderedCommRing, LinearOrderedField. All these mathematical structures relate ≤ and \< with the constants 0, 1, +, and \* by monotonicity rules \(e. g., $a <= b -> c <= d -> a + c <= b + d$ and cancellation rules \(e.g., c + $a <= c + b -> a <= b$
 
 = 13.7 Summary of Newly Introduced Lean Constructs <summary-of-newly-introduced-lean-constructs>
 
-*Notation*
+#[#strong[Notation]]
 
 coercion operator coe
 
-*Tactics*
+#[#strong[Tactics]]
 
 norm\_cast ring
 
